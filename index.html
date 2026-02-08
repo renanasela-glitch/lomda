@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>לומדה | מערכת משולבת</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f1ea;
+      --ink: #1f1b16;
+      --muted: #6b5d52;
+      --primary: #ff7a59;
+      --primary-dark: #df5b3c;
+      --accent: #2c6e7f;
+      --accent-light: #d6eef3;
+      --card: #ffffff;
+      --line: #e7dccf;
+      --success: #1c9b71;
+      --shadow: 0 20px 45px rgba(31, 27, 22, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Heebo", "Rubik", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    .bg-glow {
+      position: fixed;
+      inset: -20% 0 auto 0;
+      height: 60vh;
+      background: radial-gradient(circle at 20% 30%, rgba(255, 122, 89, 0.25), transparent 55%),
+                  radial-gradient(circle at 80% 20%, rgba(44, 110, 127, 0.2), transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 7vw;
+      background: rgba(245, 241, 234, 0.95);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .logo {
+      font-family: "Rubik", "Heebo", sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .tag { color: var(--muted); font-size: 14px; }
+
+    .teacher {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      background: var(--accent);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+    }
+
+    .teacher-info { display: flex; flex-direction: column; gap: 2px; }
+    .name { font-weight: 600; }
+    .meta { font-size: 13px; color: var(--muted); }
+
+    .layout {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 32px;
+      padding: 40px 7vw 60px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    h2 { margin: 0; font-size: 24px; }
+    h3 { margin: 0 0 16px; }
+
+    .pill {
+      background: var(--accent-light);
+      color: var(--accent);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .pill.alt { background: #ffe8df; color: var(--primary-dark); }
+    .pill.success { background: #e2f6ef; color: var(--success); }
+
+    .stats {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      margin-bottom: 24px;
+    }
+
+    .stat {
+      background: #fff8f4;
+      border: 1px solid #ffe4da;
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .stat-title { font-size: 13px; color: var(--muted); }
+    .stat-value { font-size: 28px; font-weight: 700; margin: 8px 0 4px; }
+    .stat-sub { font-size: 12px; color: var(--muted); }
+
+    .alerts { display: grid; gap: 12px; margin-bottom: 28px; }
+    .alert {
+      background: #f9f6f2;
+      border-right: 4px solid var(--primary);
+      padding: 12px 16px;
+      border-radius: 12px;
+      color: var(--muted);
+    }
+
+    .assignments .cards {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .card {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card h4 { margin: 0; font-size: 18px; }
+    .card p { margin: 0; color: var(--muted); line-height: 1.4; }
+
+    .upload,
+    .classroom,
+    .home-grid,
+    .account-grid {
+      display: grid;
+      gap: 24px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    .home-card {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px;
+      background: #fffdfa;
+      display: grid;
+      gap: 12px;
+    }
+
+    .label { font-weight: 600; margin-bottom: 8px; display: block; }
+
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      font-family: inherit;
+      resize: vertical;
+      background: #fffdfa;
+    }
+
+    .file-row {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .input,
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fffdfa;
+      font-family: inherit;
+    }
+
+    .themes { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+
+    .theme-btn,
+    .type-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    .theme-btn.active,
+    .type-btn.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    .options { display: grid; gap: 8px; margin: 16px 0 24px; }
+
+    .checkbox { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+
+    button { border: none; font-family: inherit; }
+
+    .primary,
+    .cta,
+    .ghost {
+      padding: 10px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .primary { background: var(--accent); color: white; }
+    .cta { background: var(--primary); color: white; width: fit-content; }
+    .ghost { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+
+    .primary:hover,
+    .cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 14px rgba(0, 0, 0, 0.12);
+    }
+
+    .hint { font-size: 12px; color: var(--muted); }
+
+    .result {
+      margin-top: 28px;
+      border-top: 1px dashed var(--line);
+      padding-top: 24px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .result-head { display: flex; align-items: center; justify-content: space-between; }
+
+    .assignment-card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      background: #fffdfa;
+      display: grid;
+      gap: 8px;
+    }
+
+    .assignment-title { font-weight: 700; font-size: 18px; }
+
+    .source {
+      font-size: 12px;
+      color: var(--muted);
+      border-right: 3px solid var(--success);
+      padding-right: 10px;
+    }
+
+    .result-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .student-list {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+      background: #fffdfa;
+      max-height: 260px;
+      overflow: auto;
+    }
+
+    .student-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: #fff;
+    }
+
+    .student-item.active { border-color: #ffe4da; background: #fff5f0; }
+
+    .student-stats {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+      background: #f9f6f2;
+      margin-bottom: 16px;
+    }
+
+    .student-stat {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .student-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 16, 12, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      z-index: 5;
+    }
+
+    .modal.active { display: flex; }
+
+    .modal-content {
+      background: #fdf9f3;
+      border-radius: 28px;
+      width: min(1200px, 95vw);
+      height: min(85vh, 900px);
+      display: grid;
+      grid-template-columns: 2.3fr 1fr;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .student-view {
+      padding: 24px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 18px;
+      overflow: auto;
+      background: linear-gradient(135deg, #fff8f0, #f4fbfc);
+    }
+
+    .student-header { display: flex; align-items: center; justify-content: space-between; }
+    .student-title { font-size: 22px; font-weight: 700; }
+    .student-sub { color: var(--muted); font-size: 13px; }
+
+    .student-card {
+      background: white;
+      border-radius: 20px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      display: grid;
+      gap: 12px;
+    }
+
+    .student-visual {
+      height: 160px;
+      border-radius: 16px;
+      background: radial-gradient(circle at top left, rgba(255, 122, 89, 0.25), transparent 60%),
+                  radial-gradient(circle at bottom right, rgba(44, 110, 127, 0.25), transparent 55%);
+      display: grid;
+      place-items: center;
+      font-weight: 600;
+      color: var(--accent);
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .student-question { font-weight: 600; }
+
+    .teacher-panel {
+      background: #ffffff;
+      border-right: 1px solid var(--line);
+      padding: 20px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 16px;
+      overflow: auto;
+    }
+
+    .teacher-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .teacher-panel-title { font-weight: 700; }
+    .teacher-panel-sub { color: var(--muted); font-size: 12px; }
+
+    .teacher-item {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+      background: #fffdfa;
+    }
+
+    .teacher-item label { font-size: 12px; color: var(--muted); }
+
+    .teacher-item input,
+    .teacher-item textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: inherit;
+    }
+
+    .source-quote {
+      border-right: 3px solid var(--success);
+      padding-right: 10px;
+      background: #f2fbf7;
+      border-radius: 10px;
+      font-size: 12px;
+      color: #116048;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 12px;
+    }
+
+    .assignment-row {
+      display: grid;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      background: #fffdfa;
+    }
+
+    .assignment-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .chat {
+      display: grid;
+      gap: 10px;
+    }
+
+    .chat-log {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      background: #fffdfa;
+      min-height: 120px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .footer {
+      padding: 20px 7vw 40px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+      100% { transform: translateY(0px); }
+    }
+
+    @media (max-width: 780px) {
+      .topbar { flex-direction: column; gap: 16px; align-items: flex-start; }
+      .teacher { width: 100%; justify-content: space-between; }
+      .footer { flex-direction: column; gap: 8px; }
+      .modal-content { grid-template-columns: 1fr; height: auto; max-height: 92vh; }
+      .teacher-panel { border-right: none; border-top: 1px solid var(--line); }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">לומדה</span>
+      <span class="tag">מערכת למידה משולבת למורה, תלמיד והורה</span>
+    </div>
+    <div class="teacher">
+      <div class="avatar" id="userAvatar">ל</div>
+      <div class="teacher-info">
+        <div class="name" id="userName">אורח</div>
+        <div class="meta" id="userRole">בחרו חשבון כדי להתחיל</div>
+      </div>
+      <button class="ghost" id="logoutBtn">התנתקות</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel" id="homeScreen">
+      <div class="panel-head">
+        <h2>ברוכים הבאים ללומדה</h2>
+        <span class="pill">בחרו חשבון</span>
+      </div>
+      <div class="home-grid">
+        <div class="home-card">
+          <h3>חשבון מורה</h3>
+          <p>ניהול כיתה, יצירת משימות והרפתקאות, מעקב והודעות.</p>
+          <button class="primary" data-open="teacher">היכנסו כמורה</button>
+        </div>
+        <div class="home-card">
+          <h3>חשבון תלמיד</h3>
+          <p>צפייה במשימות, התקדמות אישית וציון עבודות.</p>
+          <button class="primary" data-open="student">היכנסו כתלמיד</button>
+        </div>
+        <div class="home-card">
+          <h3>חשבון הורה</h3>
+          <p>צפייה בדוחות התקדמות, הודעות למורה ותמיכה בתלמידים.</p>
+          <button class="primary" data-open="parent">היכנסו כהורה</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="loginPanel">
+      <div class="panel-head">
+        <h2 id="loginTitle">התחברות</h2>
+        <span class="pill" id="loginRole">—</span>
+      </div>
+      <div class="account-grid">
+        <div>
+          <label class="label">שם מלא</label>
+          <input id="loginName" class="input" placeholder="הקלידו שם" />
+        </div>
+        <div>
+          <label class="label">אימייל</label>
+          <input id="loginEmail" class="input" placeholder="example@mail.com" />
+        </div>
+        <div id="studentPicker" class="hidden">
+          <label class="label">בחרו תלמיד</label>
+          <select id="loginStudent" class="input"></select>
+        </div>
+        <div id="parentFields" class="hidden">
+          <label class="label">שם הילד/ה</label>
+          <input id="parentChild" class="input" placeholder="שם הילד/ה" />
+        </div>
+      </div>
+      <button class="cta" id="loginBtn">התחבר/י</button>
+    </section>
+
+    <section class="panel hidden" id="teacherAccount">
+      <div class="panel-head">
+        <h2>סקירת כיתה בזמן אמת</h2>
+        <span class="pill">עודכן עכשיו</span>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-title">התקדמות כללית</div>
+          <div class="stat-value" id="classProgress">72%</div>
+          <div class="stat-sub">מעל הציפיות השבוע</div>
+        </div>
+        <div class="stat">
+          <div class="stat-title">התלמידים נאבקים עם</div>
+          <div class="stat-value" id="classStruggle">שברים</div>
+          <div class="stat-sub">80% מדווחים קושי</div>
+        </div>
+        <div class="stat">
+          <div class="stat-title">זמן למידה ממוצע</div>
+          <div class="stat-value" id="classTime">18 דק׳</div>
+          <div class="stat-sub">עלייה של 3 דק׳</div>
+        </div>
+      </div>
+
+      <div class="alerts">
+        <div class="alert">
+          <strong>המלצה מיידית:</strong>
+          לחזור על חיבור שברים עם מכנה שווה. נצפתה ירידה בהצלחות.
+        </div>
+        <div class="alert">
+          <strong>דפוס חוזר:</strong>
+          תלמידים שמתקשים בשברים מצליחים במשימות חזותיות.
+        </div>
+      </div>
+
+      <div class="assignments">
+        <h3>משימות מוכנות לשיגור</h3>
+        <div class="cards" id="presetAssignments"></div>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="classroomPanel">
+      <div class="panel-head">
+        <h2>ניהול תלמידים וכיתות</h2>
+        <span class="pill" id="className">כיתה ז׳2</span>
+      </div>
+      <div class="classroom">
+        <div class="classroom-col">
+          <div class="label">בחרו תלמידים</div>
+          <div id="studentList" class="student-list"></div>
+          <button id="selectAll" class="ghost">בחר הכל</button>
+        </div>
+        <div class="classroom-col">
+          <div class="label">סטטיסטיקות תלמידים נבחרים</div>
+          <div id="studentStats" class="student-stats"></div>
+          <div class="label">שליחת הודעה</div>
+          <textarea id="messageBox" placeholder="כתבו הודעה לתלמידים שנבחרו..."></textarea>
+          <button id="sendMessage" class="primary">שלח הודעה</button>
+          <div class="label">הקצאת משימה</div>
+          <div class="student-actions">
+            <select id="assignmentSelect" class="input"></select>
+            <button id="assignSelected" class="cta">הקצה לנבחרים</button>
+          </div>
+          <div class="hint">התקדמות תעודכן אוטומטית לאחר פרסום המשימה.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="generatorPanel">
+      <div class="panel-head">
+        <h2>העלאת חומר והמרה להרפתקה</h2>
+        <span class="pill alt">חדש</span>
+      </div>
+
+      <div class="upload">
+        <div class="upload-col">
+          <label for="material" class="label">הדבקת חומר שיעור</label>
+          <textarea id="material" placeholder="הדביקו כאן תקציר שיעור, נקודות עיקריות, או הסבר קצר..."></textarea>
+          <div class="file-row">
+            <input id="fileInput" type="file" accept=".txt" />
+            <span class="hint">תמיכה בקובץ טקסט בלבד.</span>
+          </div>
+        </div>
+
+        <div class="upload-col">
+          <div class="label">בחרו עולם להרפתקה</div>
+          <div class="themes" role="group" aria-label="בחירת עולם">
+            <button class="theme-btn" data-theme="חלל">חלל</button>
+            <button class="theme-btn" data-theme="פיות">פיות</button>
+            <button class="theme-btn" data-theme="הוגוורטס">הארי פוטר</button>
+            <button class="theme-btn" data-theme="custom">מותאם אישית</button>
+          </div>
+          <input id="customTheme" class="input" type="text" placeholder="כתבו עולם משלכם" disabled />
+
+          <div class="label">סוג משימה</div>
+          <div class="themes" role="group" aria-label="בחירת סוג משימה">
+            <button class="type-btn" data-type="quiz">חידון מילולי</button>
+            <button class="type-btn" data-type="match">משחק התאמות</button>
+            <button class="type-btn" data-type="adventure">הרפתקה חזותית</button>
+          </div>
+
+          <div class="options">
+            <label class="checkbox">
+              <input id="showSources" type="checkbox" checked />
+              הצג מקורות לכל תשובה
+            </label>
+            <label class="checkbox">
+              <input id="teacherReview" type="checkbox" />
+              אאשר את המשימה לפני שליחה לתלמידים
+            </label>
+          </div>
+
+          <button id="generate" class="cta">צור משימה אינטראקטיבית</button>
+          <p class="hint">המשימה מבוססת אך ורק על החומר שהמורה העלתה.</p>
+        </div>
+      </div>
+
+      <div class="result" id="result">
+        <div class="result-head">
+          <h3>תצוגה מקדימה למורה</h3>
+          <span class="pill success" id="resultTheme">עולם: —</span>
+        </div>
+        <div id="assignment"></div>
+        <div class="result-actions">
+          <button class="primary">שמור כטיוטה</button>
+          <button class="ghost">שלח לאישור מנהל/ה</button>
+          <button class="cta">פרסם לתלמידים</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="studentAccount">
+      <div class="panel-head">
+        <h2>המשימות שלי</h2>
+        <span class="pill" id="studentNameTag">תלמיד</span>
+      </div>
+      <div class="timeline" id="studentAssignments"></div>
+      <div class="panel-head" style="margin-top: 24px;">
+        <h2>בקשת עזרה מהורה</h2>
+        <span class="pill alt">תקשורת</span>
+      </div>
+      <div class="chat">
+        <textarea id="studentHelp" placeholder="כתבו הודעה להורה..."></textarea>
+        <button class="primary" id="sendHelp">שלח להורה</button>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="parentAccount">
+      <div class="panel-head">
+        <h2>דוח התקדמות הורה</h2>
+        <span class="pill" id="parentChildTag">תלמיד</span>
+      </div>
+      <div id="parentReport" class="student-stats"></div>
+      <div class="panel-head" style="margin-top: 24px;">
+        <h2>תקשורת עם המורה</h2>
+        <span class="pill alt">הודעות</span>
+      </div>
+      <div class="chat">
+        <div id="parentMessages" class="chat-log"></div>
+        <textarea id="parentMessage" placeholder="כתבו הודעה למורה..."></textarea>
+        <button class="primary" id="sendParentMsg">שלח למורה</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="previewModal" aria-hidden="true">
+    <div class="modal-content">
+      <div class="student-view">
+        <div class="student-header">
+          <div>
+            <div class="student-title" id="studentTitle">הרפתקה אינטראקטיבית</div>
+            <div class="student-sub" id="studentSubtitle">תצוגת תלמיד</div>
+          </div>
+          <button class="ghost" id="closePreview">סגור</button>
+        </div>
+        <div id="studentContent"></div>
+      </div>
+      <aside class="teacher-panel">
+        <div class="teacher-panel-head">
+          <div>
+            <div class="teacher-panel-title">תשובות ומקורות למורה</div>
+            <div class="teacher-panel-sub">ניתן לערוך לפני פרסום</div>
+          </div>
+          <span class="pill success" id="teacherTheme">עולם: —</span>
+        </div>
+        <div id="teacherContent"></div>
+        <div class="result-actions">
+          <button class="primary" id="saveDraft">שמור כטיוטה</button>
+          <button class="ghost" id="saveDoc">שמור כקובץ</button>
+          <button class="cta" id="publishAssignment">פרסם לתלמידים</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>לומדה • למידה מותאמת אישית עם קלאסרום דיגיטלי</span>
+    <span>חיבור בין מורה, תלמיד והורה בזמן אמת</span>
+  </footer>
+
+  <script>
+    const storeKey = "lomeda-state";
+
+    const state = {
+      role: null,
+      user: null,
+      students: [
+        { id: 1, name: "נועה", className: "ז׳2", progress: 78, focus: "שברים", lastTask: "מסע לשוק השברים", status: "מתקשה", grade: 86 },
+        { id: 2, name: "עמית", className: "ז׳2", progress: 91, focus: "חיסור שברים", lastTask: "מעבדת שברים", status: "מצטיין", grade: 95 },
+        { id: 3, name: "רוני", className: "ז׳2", progress: 65, focus: "כפל שברים", lastTask: "לשבור את הקוד", status: "זקוק לחיזוק", grade: 72 },
+        { id: 4, name: "אורי", className: "ז׳2", progress: 82, focus: "השוואת שברים", lastTask: "מסע לשוק השברים", status: "יציב", grade: 88 },
+        { id: 5, name: "שירה", className: "ז׳2", progress: 73, focus: "שברים מעורבים", lastTask: "מעבדת שברים", status: "מתקשה", grade: 80 },
+      ],
+      assignments: [
+        { id: "a1", title: "מסע לשוק השברים", due: "עוד 5 ימים", difficulty: "בינונית", eta: "20 דק׳", status: "ממתינה", assignedTo: [1,2,3,4,5] },
+        { id: "a2", title: "לשבור את הקוד", due: "עוד יומיים", difficulty: "קשה", eta: "30 דק׳", status: "ממתינה", assignedTo: [1,3,5] },
+        { id: "a3", title: "מעבדת שברים", due: "מחר", difficulty: "קלה", eta: "15 דק׳", status: "הושלמה", assignedTo: [2,4], grade: 92 },
+      ],
+      parentMessages: [],
+      studentMessages: [],
+    };
+
+    const saved = localStorage.getItem(storeKey);
+    if (saved) Object.assign(state, JSON.parse(saved));
+
+    function saveState() { localStorage.setItem(storeKey, JSON.stringify(state)); }
+
+    const homeScreen = document.getElementById("homeScreen");
+    const loginPanel = document.getElementById("loginPanel");
+    const loginTitle = document.getElementById("loginTitle");
+    const loginRole = document.getElementById("loginRole");
+    const loginBtn = document.getElementById("loginBtn");
+    const loginName = document.getElementById("loginName");
+    const loginEmail = document.getElementById("loginEmail");
+    const studentPicker = document.getElementById("studentPicker");
+    const loginStudent = document.getElementById("loginStudent");
+    const parentFields = document.getElementById("parentFields");
+    const parentChild = document.getElementById("parentChild");
+
+    const teacherAccount = document.getElementById("teacherAccount");
+    const classroomPanel = document.getElementById("classroomPanel");
+    const generatorPanel = document.getElementById("generatorPanel");
+    const studentAccount = document.getElementById("studentAccount");
+    const parentAccount = document.getElementById("parentAccount");
+
+    const userName = document.getElementById("userName");
+    const userRole = document.getElementById("userRole");
+    const userAvatar = document.getElementById("userAvatar");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    const presetAssignments = document.getElementById("presetAssignments");
+    const classProgress = document.getElementById("classProgress");
+    const classStruggle = document.getElementById("classStruggle");
+    const classTime = document.getElementById("classTime");
+
+    const studentList = document.getElementById("studentList");
+    const studentStats = document.getElementById("studentStats");
+    const selectAllButton = document.getElementById("selectAll");
+    const sendMessageButton = document.getElementById("sendMessage");
+    const messageBox = document.getElementById("messageBox");
+    const assignSelected = document.getElementById("assignSelected");
+    const assignmentSelect = document.getElementById("assignmentSelect");
+
+    const studentAssignments = document.getElementById("studentAssignments");
+    const studentNameTag = document.getElementById("studentNameTag");
+    const studentHelp = document.getElementById("studentHelp");
+    const sendHelp = document.getElementById("sendHelp");
+
+    const parentReport = document.getElementById("parentReport");
+    const parentChildTag = document.getElementById("parentChildTag");
+    const parentMessages = document.getElementById("parentMessages");
+    const parentMessage = document.getElementById("parentMessage");
+    const sendParentMsg = document.getElementById("sendParentMsg");
+
+    const themeButtons = Array.from(document.querySelectorAll(".theme-btn"));
+    const typeButtons = Array.from(document.querySelectorAll(".type-btn"));
+    const customThemeInput = document.getElementById("customTheme");
+    const materialInput = document.getElementById("material");
+    const resultTheme = document.getElementById("resultTheme");
+    const assignmentContainer = document.getElementById("assignment");
+    const generateButton = document.getElementById("generate");
+    const showSources = document.getElementById("showSources");
+    const fileInput = document.getElementById("fileInput");
+    const result = document.getElementById("result");
+    const previewModal = document.getElementById("previewModal");
+    const closePreview = document.getElementById("closePreview");
+    const studentContent = document.getElementById("studentContent");
+    const studentTitle = document.getElementById("studentTitle");
+    const studentSubtitle = document.getElementById("studentSubtitle");
+    const teacherContent = document.getElementById("teacherContent");
+    const teacherTheme = document.getElementById("teacherTheme");
+    const saveDoc = document.getElementById("saveDoc");
+    const publishAssignment = document.getElementById("publishAssignment");
+
+    let selectedTheme = "";
+    let selectedType = "quiz";
+    let currentAssignment = null;
+
+    const assignmentTypeCopy = {
+      quiz: "חידון מילולי",
+      match: "משחק התאמות",
+      adventure: "הרפתקה חזותית",
+    };
+
+    const themesCopy = {
+      "חלל": {
+        intro: "הכיתה מצטרפת לצוות ניווט על ספינת חלל, וכל משימה פותחת שער חדש במערכת הכוכבים.",
+        mission: "משימת ניווט",
+        frame: "במשימת החלל",
+        scenes: ["חדר הניווט", "שדה האסטרואידים", "תחנת הדלק הבין־כוכבית"],
+      },
+      "פיות": {
+        intro: "הכיתה נכנסת ליער הפיות, וכל תשובה מדויקת מחזקת את אבקת הקסם.",
+        mission: "משימת קסם",
+        frame: "ביער הפיות",
+        scenes: ["סדנת השיקויים", "אגם הנוצות", "גשר הקסם"],
+      },
+      "הוגוורטס": {
+        intro: "הכיתה מוזמנת לשיעור מיוחד בהוגוורטס, וכל תשובה מזכה בנקודות לבית.",
+        mission: "משימת בית",
+        frame: "בהוגוורטס",
+        scenes: ["שיעור השיקויים", "ספריית הלחשים", "מגרש הקווידיץ'"],
+      },
+      "default": {
+        intro: "הכיתה יוצאת להרפתקה מותאמת אישית שמבוססת על החומר שהועלה.",
+        mission: "משימה",
+        frame: "במשימה",
+        scenes: ["שלב החקירה", "אתגר הכיתה", "תחנת הידע"],
+      },
+    };
+
+    function saveAndRender() {
+      saveState();
+      renderStudents();
+      renderAssignments();
+      renderStudentViewPanel();
+      renderParentView();
+    }
+
+    function resetViews() {
+      [homeScreen, loginPanel, teacherAccount, classroomPanel, generatorPanel, studentAccount, parentAccount].forEach((el) => el.classList.add("hidden"));
+    }
+
+    function showHome() {
+      resetViews();
+      homeScreen.classList.remove("hidden");
+      userName.textContent = "אורח";
+      userRole.textContent = "בחרו חשבון כדי להתחיל";
+      userAvatar.textContent = "ל";
+      state.role = null;
+      state.user = null;
+      saveState();
+    }
+
+    function showLogin(role) {
+      resetViews();
+      loginPanel.classList.remove("hidden");
+      loginTitle.textContent = `התחברות לחשבון ${role === "teacher" ? "מורה" : role === "student" ? "תלמיד" : "הורה"}`;
+      loginRole.textContent = role === "teacher" ? "מורה" : role === "student" ? "תלמיד" : "הורה";
+      loginBtn.dataset.role = role;
+      studentPicker.classList.toggle("hidden", role !== "student");
+      parentFields.classList.toggle("hidden", role !== "parent");
+      if (role === "student") {
+        loginStudent.innerHTML = state.students.map((s) => `<option value="${s.id}">${s.name}</option>`).join("");
+      }
+    }
+
+    function login(role) {
+      const name = loginName.value.trim() || "משתמש";
+      const email = loginEmail.value.trim();
+      const user = { name, email };
+
+      if (role === "student") {
+        const studentId = Number(loginStudent.value);
+        user.studentId = studentId;
+      }
+      if (role === "parent") {
+        user.childName = parentChild.value.trim() || "הילד/ה";
+      }
+
+      state.role = role;
+      state.user = user;
+      saveState();
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      resetViews();
+      const role = state.role;
+      if (!role) return showHome();
+
+      userName.textContent = state.user?.name || "משתמש";
+      userRole.textContent = role === "teacher" ? "מורה" : role === "student" ? "תלמיד" : "הורה";
+      userAvatar.textContent = (state.user?.name || "ל")[0] || "ל";
+
+      if (role === "teacher") {
+        teacherAccount.classList.remove("hidden");
+        classroomPanel.classList.remove("hidden");
+        generatorPanel.classList.remove("hidden");
+      }
+      if (role === "student") {
+        studentAccount.classList.remove("hidden");
+      }
+      if (role === "parent") {
+        parentAccount.classList.remove("hidden");
+      }
+
+      renderStudents();
+      renderAssignments();
+      renderStudentViewPanel();
+      renderParentView();
+    }
+
+    function renderAssignments() {
+      presetAssignments.innerHTML = state.assignments
+        .map(
+          (assignment) => `
+          <article class="card">
+            <h4>${assignment.title}</h4>
+            <p>סטטוס: ${assignment.status}</p>
+            <div class="hint">דדליין: ${assignment.due} • קושי: ${assignment.difficulty} • משוער: ${assignment.eta}</div>
+            <button class="primary" data-assign="${assignment.id}">הקצה לכיתה</button>
+          </article>
+        `
+        )
+        .join("");
+
+      assignmentSelect.innerHTML = state.assignments.map((a) => `<option value="${a.id}">${a.title}</option>`).join("");
+    }
+
+    function renderStudents() {
+      studentList.innerHTML = "";
+      state.students.forEach((student) => {
+        const row = document.createElement("div");
+        row.className = "student-item";
+        row.innerHTML = `
+          <label>
+            <input type="checkbox" data-id="${student.id}" />
+            ${student.name}
+          </label>
+          <span>${student.progress}%</span>
+        `;
+        studentList.appendChild(row);
+      });
+      updateStats();
+    }
+
+    function getSelectedStudents() {
+      const checked = studentList.querySelectorAll("input[type='checkbox']:checked");
+      return Array.from(checked).map((input) => Number(input.dataset.id));
+    }
+
+    function updateStats() {
+      const selectedIds = getSelectedStudents();
+      const selected = state.students.filter((student) => selectedIds.includes(student.id));
+      if (selected.length === 0) {
+        studentStats.innerHTML = `<div class="hint">בחרו תלמידים כדי לראות נתונים.</div>`;
+        return;
+      }
+      studentStats.innerHTML = selected
+        .map(
+          (student) => `
+            <div class="student-stat">
+              <span><strong>${student.name}</strong> • ${student.status}</span>
+              <span>${student.progress}%</span>
+            </div>
+            <div class="student-stat">
+              <span>נושא מיקוד: ${student.focus}</span>
+              <span>משימה אחרונה: ${student.lastTask}</span>
+            </div>
+          `
+        )
+        .join("");
+    }
+
+    function renderStudentViewPanel() {
+      if (state.role !== "student") return;
+      const studentId = state.user?.studentId || state.students[0].id;
+      const student = state.students.find((s) => s.id === studentId);
+      if (!student) return;
+      studentNameTag.textContent = student.name;
+
+      const assigned = state.assignments.filter((a) => a.assignedTo.includes(studentId));
+      studentAssignments.innerHTML = assigned
+        .map(
+          (assignment) => `
+          <div class="assignment-row">
+            <div><strong>${assignment.title}</strong></div>
+            <div class="assignment-meta">
+              <span>דדליין: ${assignment.due}</span>
+              <span>קושי: ${assignment.difficulty}</span>
+              <span>משוער: ${assignment.eta}</span>
+              <span>סטטוס: ${assignment.status}</span>
+              ${assignment.grade ? `<span>ציון: ${assignment.grade}</span>` : ""}
+            </div>
+            <button class="primary" data-complete="${assignment.id}">סמן כהושלם</button>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function renderParentView() {
+      if (state.role !== "parent") return;
+      const childName = state.user?.childName || state.students[0].name;
+      parentChildTag.textContent = childName;
+      const student = state.students.find((s) => s.name === childName) || state.students[0];
+      parentReport.innerHTML = `
+        <div class="student-stat"><span><strong>${student.name}</strong> • ${student.status}</span><span>${student.progress}%</span></div>
+        <div class="student-stat"><span>נושא מיקוד: ${student.focus}</span><span>ציון אחרון: ${student.grade}</span></div>
+        <div class="student-stat"><span>משימה אחרונה: ${student.lastTask}</span><span>כיתה: ${student.className}</span></div>
+      `;
+      parentMessages.innerHTML = state.parentMessages
+        .map((msg) => `<div>• ${msg}</div>`)
+        .join("") || "<div class=\"hint\">אין הודעות עדיין.</div>";
+    }
+
+    function updateAssignmentForStudent(assignmentId, studentId) {
+      const assignment = state.assignments.find((a) => a.id === assignmentId);
+      if (!assignment) return;
+      if (!assignment.assignedTo.includes(studentId)) assignment.assignedTo.push(studentId);
+      saveAndRender();
+    }
+
+    function assignToSelected(assignmentId) {
+      const selected = getSelectedStudents();
+      if (selected.length === 0) {
+        alert("אנא בחרו תלמידים להקצאת משימה.");
+        return;
+      }
+      selected.forEach((id) => updateAssignmentForStudent(assignmentId, id));
+      alert("המשימה הוקצתה לתלמידים שנבחרו.");
+    }
+
+    function splitSentences(text) {
+      return text
+        .split(/(?<=[.!?\u05D0-\u05EA])\s+/)
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0);
+    }
+
+    function mergeShortSentences(sentences) {
+      const merged = [];
+      let buffer = "";
+
+      sentences.forEach((sentence) => {
+        if (buffer.length === 0) {
+          buffer = sentence;
+          return;
+        }
+        if (buffer.length < 45 || /,$/.test(buffer)) {
+          buffer = `${buffer} ${sentence}`;
+          return;
+        }
+        merged.push(buffer);
+        buffer = sentence;
+      });
+
+      if (buffer.length) merged.push(buffer);
+      return merged;
+    }
+
+    function extractShortAnswer(sentence) {
+      const hebrewMatch = sentence.match(/^(.*?)\s+(הוא|היא|הם|הן|הינה|זה|זו|נקרא|נקראת)\s+/);
+      if (hebrewMatch) return hebrewMatch[1].trim();
+
+      const englishMatch = sentence.match(/^(.*?)\s+is\s+(the|an|a)\s+/i);
+      if (englishMatch) return englishMatch[1].trim();
+
+      const englishPlural = sentence.match(/^(.*?)\s+are\s+(the|an|a)\s+/i);
+      if (englishPlural) return englishPlural[1].trim();
+
+      const words = sentence.split(/\s+/).slice(0, 4);
+      return words.join(" ").trim();
+    }
+
+    function extractQuestion(sentence) {
+      const numberMatch = sentence.match(/\b(\d+|[א-ת]+)\b/);
+      if (numberMatch && /(כמה|מספר|כמות)/.test(sentence)) {
+        return "כמה פריטים צריך כדי להשלים את המשימה?";
+      }
+
+      const hebrewMatch = sentence.match(/^(.*?)\s+(הוא|היא|הם|הן|הינה|זה|זו|נקרא|נקראת)\s+(.+)/);
+      if (hebrewMatch) {
+        const predicate = hebrewMatch[3].trim();
+        return `מי/מה הוא ${predicate}?`;
+      }
+
+      const englishMatch = sentence.match(/^(.*?)\s+is\s+(the|an|a)\s+(.+)/i);
+      if (englishMatch) {
+        const predicate = englishMatch[3].trim();
+        return `What is the ${predicate}?`;
+      }
+
+      return "נסחו במילים שלכם את הרעיון המרכזי במשימה.";
+    }
+
+    function buildImmersivePrompt(sentence, base, type, index) {
+      const question = extractQuestion(sentence);
+      const frame = base.frame;
+      const taskNumber = index + 1;
+      const scene = base.scenes[index % base.scenes.length];
+
+      if (type === "match") {
+        return `${frame} התאימו בין המושגים להסברים כדי לפתוח את הדלת הבאה.`;
+      }
+
+      if (type === "adventure") {
+        return `${frame}, ב${scene}, שלב ${taskNumber}: ${question} כדי להמשיך במסע.`;
+      }
+
+      return `${frame}, ב${scene}, שאלה ${taskNumber}: ${question}`;
+    }
+
+    function buildTasks(sentences, base, type) {
+      return sentences.slice(0, 4).map((sentence, index) => {
+        return {
+          title: type === "match" ? `התאמה ${index + 1}` : `${base.mission} ${index + 1}`,
+          question: buildImmersivePrompt(sentence, base, type, index),
+          answer: extractShortAnswer(sentence),
+          source: sentence,
+        };
+      });
+    }
+
+    function buildAssignment(material, themeName, type) {
+      const base = themesCopy[themeName] || themesCopy.default;
+      const sentences = mergeShortSentences(splitSentences(material));
+      const tasks = buildTasks(sentences, base, type);
+      const bonus = sentences[4] || sentences[0] || material;
+
+      return {
+        theme: themeName || "default",
+        themeLabel: themeName || "עולם ברירת מחדל",
+        type,
+        typeLabel: assignmentTypeCopy[type],
+        intro: base.intro,
+        title: `הרפתקת "${themeName || "העולם שלי"}"`,
+        tasks,
+        bonus: {
+          title: "משימת בונוס",
+          question: `${base.frame} משימת בונוס: צרו דוגמה משלכם שמיישמת את אחד הרעיונות.`,
+          answer: extractShortAnswer(bonus),
+          source: bonus,
+        },
+      };
+    }
+
+    function renderAssignmentSummary(data, shouldShowSources) {
+      assignmentContainer.innerHTML = "";
+
+      const header = document.createElement("div");
+      header.className = "assignment-card";
+      header.innerHTML = `
+        <div class="assignment-title">${data.title}</div>
+        <div>${data.intro}</div>
+        <div><strong>סוג משימה:</strong> ${data.typeLabel}</div>
+      `;
+      assignmentContainer.appendChild(header);
+
+      data.tasks.forEach((task) => {
+        const card = document.createElement("div");
+        card.className = "assignment-card";
+        card.innerHTML = `
+          <div class="assignment-title">${task.title}</div>
+          <div><strong>שאלה:</strong> ${task.question}</div>
+          <div><strong>תשובה:</strong> ${task.answer}</div>
+          ${shouldShowSources ? `<div class="source">ציטוט מקור: "${task.source}"</div>` : ""}
+        `;
+        assignmentContainer.appendChild(card);
+      });
+
+      const bonus = document.createElement("div");
+      bonus.className = "assignment-card";
+      bonus.innerHTML = `
+        <div class="assignment-title">${data.bonus.title}</div>
+        <div><strong>שאלה:</strong> ${data.bonus.question}</div>
+        <div><strong>תשובה:</strong> ${data.bonus.answer}</div>
+        ${shouldShowSources ? `<div class="source">ציטוט מקור: "${data.bonus.source}"</div>` : ""}
+      `;
+      assignmentContainer.appendChild(bonus);
+    }
+
+    function renderStudentPreview(data) {
+      studentContent.innerHTML = "";
+      studentTitle.textContent = data.title;
+      studentSubtitle.textContent = `${data.typeLabel} • ${data.intro}`;
+
+      if (data.type === "match") {
+        const card = document.createElement("div");
+        card.className = "student-card";
+        card.innerHTML = `
+          <div class="student-question">גררו התאמות בין המושגים להסברים כדי להשלים את המשימה.</div>
+          <div class="student-visual">לוח התאמות אינטראקטיבי</div>
+        `;
+        const list = document.createElement("div");
+        list.className = "student-card";
+        list.innerHTML = data.tasks
+          .map(
+            (task, index) => `
+            <div><strong>צד א׳ ${index + 1}:</strong> ${task.answer}</div>
+            <div><strong>צד ב׳ ${index + 1}:</strong> _________</div>
+          `
+          )
+          .join("");
+        studentContent.appendChild(card);
+        studentContent.appendChild(list);
+        return;
+      }
+
+      data.tasks.forEach((task, index) => {
+        const card = document.createElement("div");
+        card.className = "student-card";
+        card.innerHTML = `
+          <div class="student-visual">סצנה ${index + 1}</div>
+          <div class="student-question">${task.question}</div>
+          <div>הקלידו תשובה משלכם בתיבה המוצגת בלומדה.</div>
+        `;
+        studentContent.appendChild(card);
+      });
+    }
+
+    function renderTeacherPanel(data) {
+      teacherContent.innerHTML = "";
+      teacherTheme.textContent = `עולם: ${data.themeLabel}`;
+
+      data.tasks.forEach((task, index) => {
+        const block = document.createElement("div");
+        block.className = "teacher-item";
+        block.innerHTML = `
+          <div><strong>${task.title}</strong></div>
+          <label>שאלה (ניתן לעריכה)</label>
+          <textarea data-field="question" data-index="${index}">${task.question}</textarea>
+          <label>תשובה קצרה (למורה)</label>
+          <input data-field="answer" data-index="${index}" value="${task.answer}" />
+          <label>ציטוט מקור מתוך החומר</label>
+          <div class="source-quote">"${task.source}"</div>
+          <textarea data-field="source" data-index="${index}">${task.source}</textarea>
+        `;
+        teacherContent.appendChild(block);
+      });
+
+      const bonus = document.createElement("div");
+      bonus.className = "teacher-item";
+      bonus.innerHTML = `
+        <div><strong>${data.bonus.title}</strong></div>
+        <label>שאלה (ניתן לעריכה)</label>
+        <textarea data-field="bonus-question">${data.bonus.question}</textarea>
+        <label>תשובה קצרה (למורה)</label>
+        <input data-field="bonus-answer" value="${data.bonus.answer}" />
+        <label>ציטוט מקור מתוך החומר</label>
+        <div class="source-quote">"${data.bonus.source}"</div>
+        <textarea data-field="bonus-source">${data.bonus.source}</textarea>
+      `;
+      teacherContent.appendChild(bonus);
+
+      const apply = document.createElement("button");
+      apply.className = "primary";
+      apply.textContent = "עדכן תצוגה";
+      apply.addEventListener("click", () => {
+        applyEdits(data);
+        renderStudentPreview(data);
+        renderAssignmentSummary(data, showSources.checked);
+      });
+      teacherContent.appendChild(apply);
+    }
+
+    function applyEdits(data) {
+      const fields = teacherContent.querySelectorAll("[data-field]");
+      fields.forEach((field) => {
+        const type = field.dataset.field;
+        if (type.startsWith("bonus")) {
+          if (type === "bonus-question") data.bonus.question = field.value.trim();
+          if (type === "bonus-answer") data.bonus.answer = field.value.trim();
+          if (type === "bonus-source") data.bonus.source = field.value.trim();
+          return;
+        }
+
+        const index = Number(field.dataset.index);
+        if (Number.isNaN(index)) return;
+        if (type === "question") data.tasks[index].question = field.value.trim();
+        if (type === "answer") data.tasks[index].answer = field.value.trim();
+        if (type === "source") data.tasks[index].source = field.value.trim();
+      });
+    }
+
+    function buildDocContent(data) {
+      const lines = [];
+      lines.push(`${data.title}`);
+      lines.push(`סוג משימה: ${data.typeLabel}`);
+      lines.push("");
+      data.tasks.forEach((task, idx) => {
+        lines.push(`${idx + 1}. ${task.question}`);
+        lines.push(`תשובה: ${task.answer}`);
+        lines.push(`מקור: ${task.source}`);
+        lines.push("");
+      });
+      lines.push(`בונוס: ${data.bonus.question}`);
+      lines.push(`תשובה: ${data.bonus.answer}`);
+      lines.push(`מקור: ${data.bonus.source}`);
+      return lines.join("\n");
+    }
+
+    document.querySelectorAll("[data-open]").forEach((btn) => {
+      btn.addEventListener("click", () => showLogin(btn.dataset.open));
+    });
+
+    loginBtn.addEventListener("click", () => login(loginBtn.dataset.role));
+
+    logoutBtn.addEventListener("click", showHome);
+
+    studentList.addEventListener("change", (event) => {
+      const row = event.target.closest(".student-item");
+      if (row) row.classList.toggle("active", event.target.checked);
+      updateStats();
+    });
+
+    selectAllButton.addEventListener("click", () => {
+      const inputs = studentList.querySelectorAll("input[type='checkbox']");
+      const shouldSelectAll = Array.from(inputs).some((input) => !input.checked);
+      inputs.forEach((input) => {
+        input.checked = shouldSelectAll;
+        input.closest(".student-item").classList.toggle("active", shouldSelectAll);
+      });
+      updateStats();
+    });
+
+    sendMessageButton.addEventListener("click", () => {
+      const selected = getSelectedStudents();
+      if (selected.length === 0) {
+        alert("אנא בחרו תלמידים לשליחת הודעה.");
+        return;
+      }
+      if (!messageBox.value.trim()) {
+        alert("אנא כתבו הודעה לפני השליחה.");
+        return;
+      }
+      alert("ההודעה נשלחה לתלמידים שנבחרו.");
+      messageBox.value = "";
+    });
+
+    assignSelected.addEventListener("click", () => assignToSelected(assignmentSelect.value));
+
+    presetAssignments.addEventListener("click", (event) => {
+      const btn = event.target.closest("button[data-assign]");
+      if (!btn) return;
+      assignToSelected(btn.dataset.assign);
+    });
+
+    studentAssignments.addEventListener("click", (event) => {
+      const btn = event.target.closest("button[data-complete]");
+      if (!btn) return;
+      const assignment = state.assignments.find((a) => a.id === btn.dataset.complete);
+      if (!assignment) return;
+      assignment.status = "הושלמה";
+      assignment.grade = assignment.grade || Math.floor(80 + Math.random() * 20);
+      saveAndRender();
+      alert("המשימה סומנה כהושלמה.");
+    });
+
+    sendHelp.addEventListener("click", () => {
+      if (!studentHelp.value.trim()) {
+        alert("אנא כתבו הודעה לפני השליחה.");
+        return;
+      }
+      state.studentMessages.push(studentHelp.value.trim());
+      studentHelp.value = "";
+      saveAndRender();
+      alert("ההודעה נשלחה להורה.");
+    });
+
+    sendParentMsg.addEventListener("click", () => {
+      if (!parentMessage.value.trim()) {
+        alert("אנא כתבו הודעה לפני השליחה.");
+        return;
+      }
+      state.parentMessages.push(parentMessage.value.trim());
+      parentMessage.value = "";
+      saveAndRender();
+      alert("ההודעה נשלחה למורה.");
+    });
+
+    themeButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        themeButtons.forEach((btn) => btn.classList.remove("active"));
+        button.classList.add("active");
+
+        const theme = button.dataset.theme;
+        if (theme === "custom") {
+          customThemeInput.disabled = false;
+          customThemeInput.focus();
+          selectedTheme = customThemeInput.value.trim();
+        } else {
+          customThemeInput.value = "";
+          customThemeInput.disabled = true;
+          selectedTheme = theme;
+        }
+      });
+    });
+
+    typeButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        typeButtons.forEach((btn) => btn.classList.remove("active"));
+        button.classList.add("active");
+        selectedType = button.dataset.type;
+      });
+    });
+
+    if (typeButtons[0]) typeButtons[0].classList.add("active");
+
+    customThemeInput.addEventListener("input", (event) => {
+      if (!customThemeInput.disabled) {
+        selectedTheme = event.target.value.trim();
+      }
+    });
+
+    fileInput.addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (!file.name.endsWith(".txt")) {
+        alert("אנא העלו קובץ טקסט בלבד (.txt)");
+        fileInput.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        materialInput.value = e.target.result;
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    closePreview.addEventListener("click", () => {
+      previewModal.classList.remove("active");
+      previewModal.setAttribute("aria-hidden", "true");
+    });
+
+    saveDoc.addEventListener("click", () => {
+      if (!currentAssignment) return;
+      const content = buildDocContent(currentAssignment);
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "lomeda-assignment.txt";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    });
+
+    publishAssignment.addEventListener("click", () => {
+      if (!currentAssignment) return;
+      const newId = `a${Date.now()}`;
+      state.assignments.push({
+        id: newId,
+        title: currentAssignment.title,
+        due: "עוד שבוע",
+        difficulty: "בינונית",
+        eta: "25 דק׳",
+        status: "ממתינה",
+        assignedTo: state.students.map((s) => s.id),
+      });
+      saveAndRender();
+      alert("המשימה פורסמה והוקצתה לכל הכיתה.");
+      previewModal.classList.remove("active");
+    });
+
+    generateButton.addEventListener("click", () => {
+      const material = materialInput.value.trim();
+      const theme = selectedTheme || customThemeInput.value.trim();
+
+      if (!material) {
+        alert("אנא הכניסו חומר כדי ליצור משימה.");
+        return;
+      }
+
+      generateButton.disabled = true;
+      generateButton.textContent = "יוצר משימה...";
+
+      const themeLabel = theme || "עולם ברירת מחדל";
+      resultTheme.textContent = `עולם: ${themeLabel}`;
+
+      setTimeout(() => {
+        currentAssignment = buildAssignment(material, theme || "default", selectedType);
+
+        renderAssignmentSummary(currentAssignment, showSources.checked);
+        renderStudentPreview(currentAssignment);
+        renderTeacherPanel(currentAssignment);
+
+        previewModal.classList.add("active");
+        previewModal.setAttribute("aria-hidden", "false");
+
+        result.scrollIntoView({ behavior: "smooth", block: "start" });
+        generateButton.disabled = false;
+        generateButton.textContent = "צור משימה אינטראקטיבית";
+      }, 900);
+    });
+
+    showHome();
+  </script>
+</body>
+</html>
